@@ -1,5 +1,9 @@
 name: BUBT Notice Scraper
 
+concurrency:
+  group: scraper-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -42,4 +46,8 @@ jobs:
           git config user.email "bot@bubt"
           git config user.name "BUBT Bot"
           git add seen_notices.json
-          git diff --staged --quiet || git commit -m "Update seen notices" && git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Update seen notices"
+            git pull --rebase origin main
+            git push
+          fi
